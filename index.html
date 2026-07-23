@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora TI-RADS · Nódulos Tireoidianos</title>
+<style>
+  :root{
+    --bg: #F5F7F8;
+    --panel: #FFFFFF;
+    --ink: #16262E;
+    --ink-soft: #526672;
+    --line: #DCE4E7;
+    --teal: #0E6B5C;
+    --teal-deep: #0A4F44;
+    --teal-pale: #E4F1EE;
+    --amber: #B7791F;
+    --amber-pale: #FBF1DF;
+    --red: #B3412F;
+    --red-pale: #FBEAE6;
+    --tr1: #2E8B57;
+    --tr2: #2F6FA8;
+    --tr3: #C08A1E;
+    --tr4: #C4652A;
+    --tr5: #B0392C;
+    --radius: 10px;
+    --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+  h1,h2,h3{font-family:'Fraunces', Georgia, serif; font-weight:600; margin:0;}
+  header.top{
+    background: var(--teal-deep);
+    color:#fff;
+    padding: 22px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  header.top .brand{display:flex;align-items:center;gap:14px;}
+  header.top .mark{
+    width:40px;height:40px;border-radius:50%;
+    background: conic-gradient(from 210deg, #7FD9C4, #0E6B5C 55%, #103B33);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.25);
+    flex-shrink:0;
+  }
+  header.top h1{font-size:1.35rem; color:#fff; letter-spacing:.2px;}
+  header.top p{margin:2px 0 0; font-size:.85rem; color:#B9D8D0;}
+  header.top .ref{font-size:.72rem; color:#8FBBB0; text-align:right;}
+  .layout{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 20px 80px;
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:22px;
+  }
+  @media(min-width:980px){
+    .layout{grid-template-columns: minmax(0,1fr) 380px;}
+  }
+  .nodule-tabs{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin-bottom:18px;
+  }
+  .nodule-tab{
+    border:1px solid var(--line);
+    background:var(--panel);
+    border-radius:999px;
+    padding:7px 14px;
+    font-size:.82rem;
+    font-weight:500;
+    cursor:pointer;
+    color:var(--ink-soft);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    transition:.15s;
+  }
+  .nodule-tab.active{
+    background:var(--teal);
+    border-color:var(--teal);
+    color:#fff;
+  }
+  .nodule-tab .badge{
+    font-family:var(--mono);
+    font-size:.68rem;
+    padding:1px 6px;
+    border-radius:6px;
+    background:rgba(0,0,0,.08);
+  }
+  .nodule-tab.active .badge{background:rgba(255,255,255,.22);}
+  .nodule-tab .rm{
+    opacity:.55;
+    font-size:.9rem;
+    line-height:1;
+    padding:0 2px;
+  }
+  .nodule-tab .rm:hover{opacity:1;}
+  .add-nodule{
+    border:1px dashed var(--teal);
+    background:transparent;
+    color:var(--teal);
+    border-radius:999px;
+    padding:7px 14px;
+    font-size:.82rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .add-nodule:hover{background:var(--teal-pale);}
+  section.card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:20px 22px;
+    margin-bottom:16px;
+  }
+  section.card > .head{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:4px;
+  }
+  section.card h2{font-size:1.05rem;}
+  section.card .hint{font-size:.78rem; color:var(--ink-soft);}
+  section.card .choose{font-size:.72rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; margin-bottom:14px; display:block;}
+  .opt{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    padding:10px 10px;
+    border-radius:8px;
+    cursor:pointer;
+    border:1px solid transparent;
+  }
+  .opt:hover{background:#F4F8F7;}
+  .opt.selected{background:var(--teal-pale); border-color:#BFE0D8;}
+  .opt input{margin-top:3px; accent-color:var(--teal); width:16px;height:16px; flex-shrink:0;}
+  .opt .txt{flex:1;}
+  .opt .txt .label{font-weight:500; font-size:.92rem;}
+  .opt .txt .desc{font-size:.78rem; color:var(--ink-soft); margin-top:1px;}
+  .opt .pts{
+    font-family:var(--mono);
+    font-size:.75rem;
+    font-weight:600;
+    color:var(--teal-deep);
+    background:#fff;
+    border:1px solid var(--line);
+    padding:2px 8px;
+    border-radius:6px;
+    white-space:nowrap;
+    align-self:center;
+  }
+  .opt.selected .pts{background:var(--teal); color:#fff; border-color:var(--teal);}
+  .loc-grid{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px;}
+  @media(max-width:600px){.loc-grid{grid-template-columns:1fr;}}
+  .loc-grid h3{font-size:.82rem; color:var(--ink-soft); font-family:inherit; font-weight:600; margin-bottom:6px; text-transform:uppercase; letter-spacing:.04em;}
+  select, input[type=text], input[type=number]{
+    width:100%;
+    padding:10px 12px;
+    border-radius:8px;
+    border:1px solid var(--line);
+    font-size:.92rem;
+    font-family:inherit;
+    color:var(--ink);
+    background:#fff;
+  }
+  select:focus, input:focus{outline:2px solid var(--teal); outline-offset:1px;}
+  .measures{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .measures label{font-size:.75rem; color:var(--ink-soft); display:block; margin-bottom:4px;}
+  .sidebar{position:sticky; top:20px; align-self:start; display:flex; flex-direction:column; gap:16px;}
+  .score-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    text-align:center;
+  }
+  .score-card .pts-total{font-family:'Fraunces',serif; font-size:2.6rem; font-weight:600; line-height:1;}
+  .score-card .pts-label{font-size:.72rem; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.08em; margin-top:2px;}
+  .tr-pill{
+    display:inline-block;
+    margin-top:14px;
+    padding:8px 22px;
+    border-radius:999px;
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:1.15rem;
+    letter-spacing:.03em;
+  }
+  .tr-sub{margin-top:6px; font-size:.85rem; font-weight:500; color:var(--ink-soft);}
+  .risk-row{
+    display:flex; justify-content:space-between;
+    font-size:.82rem; padding:8px 0; border-top:1px solid var(--line); margin-top:14px;
+  }
+  .risk-row:first-of-type{border-top:none; margin-top:10px;}
+  .risk-row b{color:var(--ink);}
+  .report-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px;
+  }
+  .report-card h3{font-size:.95rem; margin-bottom:10px;}
+  textarea.report{
+    width:100%; min-height:220px; resize:vertical;
+    font-family:var(--mono); font-size:.78rem; line-height:1.55;
+    border:1px solid var(--line); border-radius:8px; padding:12px; background:#FBFCFC; color:var(--ink);
+  }
+  .report-actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
+  .btn{
+    border:1px solid var(--line); background:#fff; color:var(--ink);
+    padding:8px 14px; border-radius:8px; font-size:.8rem; font-weight:500; cursor:pointer;
+  }
+  .btn.primary{background:var(--teal); border-color:var(--teal); color:#fff;}
+  .btn:hover{filter:brightness(0.97);}
+  .btn:active{transform:translateY(1px);}
+  .copied{color:var(--teal); font-size:.75rem; font-weight:600; align-self:center;}
+  footer.disclaimer{
+    max-width:1180px; margin:0 auto; padding:0 20px 40px; font-size:.72rem; color:var(--ink-soft);
+    border-top:1px solid var(--line); padding-top:16px; margin-top:-40px;
+  }
+  .sr-only{position:absolute; width:1px;height:1px; overflow:hidden; clip:rect(0 0 0 0);}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"></div>
+    <div>
+      <h1>Calculadora TI-RADS</h1>
+      <p>Classificação de risco de nódulos tireoidianos por ultrassonografia</p>
+    </div>
+  </div>
+  <div class="ref">ACR TI-RADS · Tessler et al. 2017<br>Ferramenta de apoio — não substitui julgamento clínico</div>
+</header>
+<div class="layout">
+  <div class="main-col">
+    <section class="card" id="glandCard">
+      <div class="head">
+        <h2>Avaliação da Glândula <span style="font-weight:400;font-size:.78rem;color:var(--ink-soft);">(opcional)</span></h2>
+        <label style="display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--ink-soft);cursor:pointer;">
+          <input type="checkbox" id="glandToggle" onchange="toggleGland(this.checked)" style="width:16px;height:16px;accent-color:var(--teal);">
+          Incluir na avaliação
+        </label>
+      </div>
+      <div id="glandBody" style="display:none; margin-top:14px;"></div>
+    </section>
+    <div class="nodule-tabs" id="noduleTabs"></div>
+    <div id="formArea"></div>
+  </div>
+  <div class="sidebar">
+    <div class="score-card">
+      <div class="pts-total" id="ptsTotal">0</div>
+      <div class="pts-label">pontos · nódulo atual</div>
+      <div class="tr-pill" id="trPill">TR1</div>
+      <div class="tr-sub" id="trSub">Benigno</div>
+      <div class="risk-row"><span>Risco de malignidade</span><b id="riskVal">&lt;1%</b></div>
+      <div class="risk-row"><span>PAAF</span><b id="fnaVal">Não necessária</b></div>
+      <div class="risk-row"><span>Seguimento</span><b id="followVal">Sem seguimento</b></div>
+    </div>
+    <div class="report-card">
+      <h3>Laudo gerado</h3>
+      <textarea class="report" id="reportOut" readonly></textarea>
+      <div class="report-actions">
+        <button class="btn primary" id="copyBtn">Copiar laudo</button>
+        <button class="btn" id="copyImpressionBtn">Copiar impressão</button>
+        <span class="copied" id="copiedMsg" style="display:none;">Copiado ✓</span>
+      </div>
+    </div>
+  </div>
+</div>
+<footer class="disclaimer">
+  Criado por Ryan Brendo Silva Maia, médico, residente em radiologia.<br>
+  Ferramenta educacional baseada no ACR TI-RADS White Paper (Tessler FN et al., J Am Coll Radiol 2017;14:587–595), com um critério de pontuação de composição adaptado para distinguir "sólido" de "quase completamente sólido" na descrição do laudo. Não substitui a avaliação de um radiologista.
+</footer>
+<script>
+// ---------- DATA MODEL ----------
+const COMPOSITION = [
+  {id:'cistico', label:'Cístico ou quase completamente cístico', desc:'Nódulo totalmente ou quase totalmente preenchido por líquido.', pts:0, text:'cístico'},
+  {id:'espongiforme', label:'Espongiforme', desc:'Predomínio (>50%) de espaços microcísticos agregados.', pts:0, text:'espongiforme'},
+  {id:'misto_cistico', label:'Misto, predominantemente cístico', desc:'Componente sólido < 50% do volume.', pts:1, text:'misto, predominantemente cístico'},
+  {id:'misto_solido', label:'Misto, predominantemente sólido', desc:'Componente sólido ≥ 50% do volume, com parcela cística ainda presente.', pts:2, text:'misto, predominantemente sólido'},
+  {id:'solido', label:'Sólido', desc:'Composto inteiramente por tecido sólido.', pts:2, text:'sólido'},
+  {id:'quase_solido', label:'Quase completamente sólido', desc:'Praticamente todo sólido, com traço mínimo de componente cístico.', pts:2, text:'quase completamente sólido'},
+  {id:'indet_calc', label:'Indeterminado por calcificação', desc:'Composição não pode ser definida devido a calcificação intensa.', pts:2, text:'de composição indeterminada por calcificação'},
+];
+const ECHOGENICITY = [
+  {id:'anecoico', label:'Anecoico', desc:'Sem ecos internos — aspecto totalmente anecoico, líquido.', pts:0, text:'anecoico'},
+  {id:'isoecoico', label:'Isoecoico', desc:'Ecogenicidade semelhante ao parênquima tireoidiano adjacente.', pts:1, text:'isoecoico'},
+  {id:'hiperecoico', label:'Hiperecoico', desc:'Ecogenicidade aumentada em relação ao parênquima tireoidiano.', pts:1, text:'hiperecoico'},
+  {id:'hipoecoico', label:'Hipoecoico', desc:'Ecogenicidade diminuída em relação ao parênquima tireoidiano.', pts:2, text:'hipoecoico'},
+  {id:'acent_hipo', label:'Acentuadamente hipoecoico', desc:'Mais hipoecoico que a musculatura pré-tireoidiana (infra-hióidea).', pts:3, text:'acentuadamente hipoecoico'},
+  {id:'echo_indet', label:'Não determinado', desc:'Ecogenicidade não pode ser definida.', pts:1, text:'de ecogenicidade não determinada'},
+];
+const SHAPE = [
+  {id:'largo', label:'Mais largo do que alto', desc:'Diâmetro transverso maior que o anteroposterior (padrão mais comum, benigno).', pts:0, text:'mais largo do que alto'},
+  {id:'alto', label:'Mais alto do que largo', desc:'Diâmetro anteroposterior maior que o transverso — achado suspeito.', pts:3, text:'mais alto do que largo'},
+];
+const MARGIN = [
+  {id:'bem_def', label:'Margens bem definidas', desc:'Contorno regular, contínuo, bem delimitado.', pts:0, text:'margens bem definidas'},
+  {id:'mal_def', label:'Margens mal definidas', desc:'Contorno difícil de distinguir do parênquima adjacente, sem irregularidade franca.', pts:0, text:'margens mal definidas'},
+  {id:'lobulada', label:'Margens lobuladas', desc:'Contorno com protrusões arredondadas focais.', pts:2, text:'margens lobuladas'},
+  {id:'irregular', label:'Margens irregulares', desc:'Contorno espiculado, angulado ou serrilhado.', pts:2, text:'margens irregulares'},
+  {id:'extensao', label:'Com extensão extratireoidiana', desc:'Nódulo ultrapassa a cápsula tireoidiana, invadindo tecidos adjacentes.', pts:3, text:'com extensão extratireoidiana'},
+  {id:'margin_indet', label:'Margens não determinadas', desc:'Contorno não pode ser avaliado.', pts:0, text:'margens não determinadas'},
+];
+const FOCI = [
+  {id:'nenhum', label:'Nenhum foco ecogênico ou cauda de cometa', desc:'Ausência de focos ecogênicos, ou artefatos em cauda de cometa (V invertido).', pts:0, text:'sem calcificações'},
+  {id:'macro', label:'Macrocalcificações', desc:'Calcificações grosseiras com sombra acústica posterior.', pts:1, text:'com macrocalcificações'},
+  {id:'periferica', label:'Calcificação periférica (em borda)', desc:'Calcificação ao longo da margem do nódulo, contínua ou não.', pts:2, text:'com calcificação periférica (em borda)'},
+  {id:'puntiforme', label:'Focos ecogênicos puntiformes', desc:'Focos puntiformes sem sombra acústica, tipicamente < 1 mm (microcalcificações).', pts:3, text:'com focos ecogênicos puntiformes (microcalcificações)'},
+];
+const LOCATIONS = [
+  {id:'', label:'— selecionar —'},
+  {id:'lobo_d_sup', label:'Lobo direito — terço superior', text:'terço superior do lobo direito'},
+  {id:'lobo_d_med', label:'Lobo direito — terço médio', text:'terço médio do lobo direito'},
+  {id:'lobo_d_inf', label:'Lobo direito — terço inferior', text:'terço inferior do lobo direito'},
+  {id:'lobo_e_sup', label:'Lobo esquerdo — terço superior', text:'terço superior do lobo esquerdo'},
+  {id:'lobo_e_med', label:'Lobo esquerdo — terço médio', text:'terço médio do lobo esquerdo'},
+  {id:'lobo_e_inf', label:'Lobo esquerdo — terço inferior', text:'terço inferior do lobo esquerdo'},
+  {id:'istmo', label:'Istmo', text:'istmo'},
+  {id:'transicao_d', label:'Transição istmo–lobo direito', text:'transição do istmo para o lobo direito'},
+  {id:'transicao_e', label:'Transição istmo–lobo esquerdo', text:'transição do istmo para o lobo esquerdo'},
+];
+// ---------- GLAND STATE ----------
+let glandEnabled = false;
+let gland = {
+  location:'topica',
+  rd1:'', rd2:'', rd3:'',
+  le1:'', le2:'', le3:'',
+  ist1:'', ist2:'', ist3:'',
+  volumeClass:'normal',
+  contour:'regulares',
+  texture:'homogenea'
+};
+function toggleGland(checked){
+  glandEnabled = checked;
+  document.getElementById('glandBody').style.display = checked ? 'block' : 'none';
+  if(checked) renderGland();
+  renderAll();
+}
+function setGlandField(key, val){
+  gland[key] = val;
+  renderGland();
+  renderAll();
+}
+let glandMeasureDebounce = null;
+function setGlandMeasure(key, val){
+  gland[key] = val;
+  clearTimeout(glandMeasureDebounce);
+  glandMeasureDebounce = setTimeout(()=>{ updateGlandVolumeDisplay(); renderAll(); }, 300);
+}
+function parseNum(v){
+  const f = parseFloat((v||'').replace(',','.'));
+  return isNaN(f) ? null : f;
+}
+function lobeVolume(a,b,c){
+  const A = parseNum(a), B = parseNum(b), C = parseNum(c);
+  if(A===null || B===null || C===null) return null;
+  return A * B * C * 0.52;
+}
+function glandVolumeTotal(){
+  const rd = lobeVolume(gland.rd1, gland.rd2, gland.rd3);
+  const le = lobeVolume(gland.le1, gland.le2, gland.le3);
+  if(rd===null && le===null) return null;
+  return (rd||0) + (le||0);
+}
+function fmtVol(v){
+  return v===null ? '?' : v.toFixed(1).replace('.', ',');
+}
+function updateGlandVolumeDisplay(){
+  const el = document.getElementById('glandVolumeOut');
+  if(el) el.textContent = fmtVol(glandVolumeTotal()) + ' mL';
+}
+function renderGland(){
+  const body = document.getElementById('glandBody');
+  if(!body) return;
+  body.innerHTML = `
+    <div class="loc-grid">
+      <div>
+        <h3>Localização</h3>
+        <select onchange="setGlandField('location', this.value)">
+          <option value="topica" ${gland.location==='topica'?'selected':''}>Tópica</option>
+          <option value="ectopica" ${gland.location==='ectopica'?'selected':''}>Ectópica</option>
+        </select>
+      </div>
+      <div>
+        <h3>Classificação do volume</h3>
+        <select onchange="setGlandField('volumeClass', this.value)">
+          <option value="reduzido" ${gland.volumeClass==='reduzido'?'selected':''}>Reduzido</option>
+          <option value="normal" ${gland.volumeClass==='normal'?'selected':''}>Normal</option>
+          <option value="aumentado" ${gland.volumeClass==='aumentado'?'selected':''}>Aumentado</option>
+        </select>
+      </div>
+    </div>
+    <div class="loc-grid">
+      <div>
+        <h3>Lobo direito — medidas (cm)</h3>
+        <div class="measures">
+          <div><input type="text" inputmode="decimal" placeholder="L" value="${gland.rd1}" oninput="setGlandMeasure('rd1', this.value)"></div>
+          <div><input type="text" inputmode="decimal" placeholder="A-P" value="${gland.rd2}" oninput="setGlandMeasure('rd2', this.value)"></div>
+          <div><input type="text" inputmode="decimal" placeholder="T" value="${gland.rd3}" oninput="setGlandMeasure('rd3', this.value)"></div>
+        </div>
+      </div>
+      <div>
+        <h3>Lobo esquerdo — medidas (cm)</h3>
+        <div class="measures">
+          <div><input type="text" inputmode="decimal" placeholder="L" value="${gland.le1}" oninput="setGlandMeasure('le1', this.value)"></div>
+          <div><input type="text" inputmode="decimal" placeholder="A-P" value="${gland.le2}" oninput="setGlandMeasure('le2', this.value)"></div>
+          <div><input type="text" inputmode="decimal" placeholder="T" value="${gland.le3}" oninput="setGlandMeasure('le3', this.value)"></div>
+        </div>
+      </div>
+    </div>
+    <h3 style="font-size:.82rem;color:var(--ink-soft);font-family:inherit;font-weight:600;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;">Istmo — medidas (cm, opcional)</h3>
+    <div class="measures" style="margin-bottom:16px;">
+      <div><input type="text" inputmode="decimal" placeholder="L" value="${gland.ist1}" oninput="setGlandMeasure('ist1', this.value)"></div>
+      <div><input type="text" inputmode="decimal" placeholder="A-P" value="${gland.ist2}" oninput="setGlandMeasure('ist2', this.value)"></div>
+      <div><input type="text" inputmode="decimal" placeholder="T" value="${gland.ist3}" oninput="setGlandMeasure('ist3', this.value)"></div>
+    </div>
+    <div class="loc-grid">
+      <div>
+        <h3>Contornos</h3>
+        <select onchange="setGlandField('contour', this.value)">
+          <option value="regulares" ${gland.contour==='regulares'?'selected':''}>Regulares</option>
+          <option value="lobulados" ${gland.contour==='lobulados'?'selected':''}>Lobulados</option>
+          <option value="irregulares" ${gland.contour==='irregulares'?'selected':''}>Irregulares</option>
+        </select>
+      </div>
+      <div>
+        <h3>Ecotextura</h3>
+        <select onchange="setGlandField('texture', this.value)">
+          <option value="homogenea" ${gland.texture==='homogenea'?'selected':''}>Homogênea</option>
+          <option value="fin_heterogenea" ${gland.texture==='fin_heterogenea'?'selected':''}>Finamente heterogênea</option>
+          <option value="heterogenea" ${gland.texture==='heterogenea'?'selected':''}>Heterogênea</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top:14px; font-size:.85rem; color:var(--ink-soft);">
+      Volume total calculado: <b id="glandVolumeOut" style="color:var(--ink);">${fmtVol(glandVolumeTotal())} mL</b>
+    </div>
+  `;
+}
+function describeGland(){
+  const locTxt = gland.location === 'topica' ? 'tópica' : 'ectópica';
+  const volClassTxt = {reduzido:'reduzido', normal:'normal', aumentado:'aumentado'}[gland.volumeClass];
+  const contourTxt = gland.contour;
+  let textureTxt, suffix;
+  if(gland.texture === 'homogenea'){ textureTxt = 'homogênea'; suffix = 'exceto pela presença dos nódulos abaixo descritos'; }
+  else if(gland.texture === 'fin_heterogenea'){ textureTxt = 'finamente heterogênea'; suffix = 'exibindo os nódulos abaixo descritos'; }
+  else { textureTxt = 'heterogênea'; suffix = 'exibindo os nódulos abaixo descritos'; }
+  return `Tireoide ${locTxt}, de volume ${volClassTxt}, contornos ${contourTxt}, com ecotextura ${textureTxt}, ${suffix}.`;
+}
+function measureTriplet(a,b,c){
+  const va = a || '?', vb = b || '?', vc = c || '?';
+  return `${va} x ${vb} x ${vc} cm`;
+}
+function describeGlandVolumeBlock(){
+  const rd = lobeVolume(gland.rd1, gland.rd2, gland.rd3);
+  const le = lobeVolume(gland.le1, gland.le2, gland.le3);
+  const total = glandVolumeTotal();
+  let block = 'Volume estimado:\n';
+  block += `  Lobo direito: ${measureTriplet(gland.rd1, gland.rd2, gland.rd3)} — Volume: ${fmtVol(rd)} mL\n`;
+  block += `  Lobo esquerdo: ${measureTriplet(gland.le1, gland.le2, gland.le3)} — Volume: ${fmtVol(le)} mL\n`;
+  if(gland.ist1 || gland.ist2 || gland.ist3){
+    block += `  Istmo: ${measureTriplet(gland.ist1, gland.ist2, gland.ist3)}\n`;
+  }
+  block += `  Volume total: ${fmtVol(total)} mL`;
+  return block;
+}
+// ---------- STATE ----------
+function newNodule(){
+  return {
+    composition:null, echogenicity:null, shape:null, margin:null, foci:null,
+    location:'', m1:'', m2:'', m3:''
+  };
+}
+let nodules = [newNodule()];
+let activeIdx = 0;
+// ---------- RENDER FORM ----------
+function optionGroup(groupKey, options, current, name){
+  return options.map(o => `
+    <label class="opt ${current===o.id ? 'selected':''}">
+      <input type="radio" name="${name}" value="${o.id}" ${current===o.id?'checked':''} onchange="setField('${groupKey}','${o.id}')">
+      <span class="txt">
+        <span class="label">${o.label}</span>
+        <span class="desc">${o.desc}</span>
+      </span>
+      <span class="pts">${o.pts} pt${o.pts===1?'':'s'}</span>
+    </label>
+  `).join('');
+}
+function renderForm(){
+  const n = nodules[activeIdx];
+  const el = document.getElementById('formArea');
+  el.innerHTML = `
+    <section class="card">
+      <div class="head"><h2>Composição</h2></div>
+      <span class="choose">Escolha 1</span>
+      ${optionGroup('composition', COMPOSITION, n.composition, 'composition')}
+    </section>
+    <section class="card">
+      <div class="head"><h2>Ecogenicidade</h2></div>
+      <span class="choose">Escolha 1</span>
+      ${optionGroup('echogenicity', ECHOGENICITY, n.echogenicity, 'echogenicity')}
+    </section>
+    <section class="card">
+      <div class="head"><h2>Formato</h2></div>
+      <span class="choose">Escolha 1</span>
+      ${optionGroup('shape', SHAPE, n.shape, 'shape')}
+    </section>
+    <section class="card">
+      <div class="head"><h2>Margem</h2></div>
+      <span class="choose">Escolha 1</span>
+      ${optionGroup('margin', MARGIN, n.margin, 'margin')}
+    </section>
+    <section class="card">
+      <div class="head"><h2>Focos ecogênicos</h2></div>
+      <span class="choose">Escolha 1</span>
+      ${optionGroup('foci', FOCI, n.foci, 'foci')}
+    </section>
+    <section class="card">
+      <div class="head"><h2>Localização e medidas</h2></div>
+      <div class="loc-grid" style="margin-top:14px;">
+        <div>
+          <h3>Localização</h3>
+          <select onchange="setField('location', this.value)">
+            ${LOCATIONS.map(l => `<option value="${l.id}" ${n.location===l.id?'selected':''}>${l.label}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <h3>Medidas (cm)</h3>
+          <div class="measures">
+            <div><label>Medida 1</label><input type="text" inputmode="decimal" placeholder="1,2" value="${n.m1}" oninput="setMeasure('m1', this.value)" onblur="clearTimeout(measureDebounce); renderAll();"></div>
+            <div><label>Medida 2</label><input type="text" inputmode="decimal" placeholder="0,8" value="${n.m2}" oninput="setMeasure('m2', this.value)" onblur="clearTimeout(measureDebounce); renderAll();"></div>
+            <div><label>Medida 3</label><input type="text" inputmode="decimal" placeholder="1,1" value="${n.m3}" oninput="setMeasure('m3', this.value)" onblur="clearTimeout(measureDebounce); renderAll();"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+function setField(key, val){
+  nodules[activeIdx][key] = val;
+  renderForm();
+  renderAll();
+}
+let measureDebounce = null;
+function setMeasure(key, val){
+  nodules[activeIdx][key] = val;
+  clearTimeout(measureDebounce);
+  measureDebounce = setTimeout(renderAll, 300);
+}
+// ---------- TABS ----------
+function renderTabs(){
+  const tabs = document.getElementById('noduleTabs');
+  let html = nodules.map((n,i) => `
+    <div class="nodule-tab ${i===activeIdx?'active':''}" onclick="selectNodule(${i})">
+      Nódulo ${i+1}
+      <span class="badge">${scoreFor(n).tr}</span>
+      ${nodules.length>1 ? `<span class="rm" onclick="event.stopPropagation(); removeNodule(${i})">✕</span>` : ''}
+    </div>
+  `).join('');
+  html += `<button class="add-nodule" onclick="addNodule()">+ Adicionar nódulo</button>`;
+  tabs.innerHTML = html;
+}
+function selectNodule(i){ activeIdx = i; renderForm(); renderAll(); }
+function addNodule(){ nodules.push(newNodule()); activeIdx = nodules.length-1; renderForm(); renderAll(); }
+function removeNodule(i){
+  nodules.splice(i,1);
+  if(activeIdx>=nodules.length) activeIdx = nodules.length-1;
+  renderForm(); renderAll();
+}
+// ---------- SCORING ----------
+function findOpt(list, id){ return list.find(o=>o.id===id); }
+function scoreFor(n){
+  let pts = 0;
+  const comp = findOpt(COMPOSITION, n.composition);
+  const echo = findOpt(ECHOGENICITY, n.echogenicity);
+  const shape = findOpt(SHAPE, n.shape);
+  const margin = findOpt(MARGIN, n.margin);
+  const foci = findOpt(FOCI, n.foci);
+  if(comp) pts += comp.pts;
+  if(echo) pts += echo.pts;
+  if(shape) pts += shape.pts;
+  if(margin) pts += margin.pts;
+  if(foci) pts += foci.pts;
+  let tr, sub, risk, fna, follow, color;
+  const size = maxMeasure(n);
+  function sizeRec(fnaMin, followMin){
+    if(size === null) return {fna:'Informe as medidas', follow:'Informe as medidas'};
+    if(size >= fnaMin) return {fna:`Indicada (≥ ${fnaMin.toString().replace('.',',')} cm)`, follow:'Não se aplica — PAAF indicada'};
+    if(size >= followMin) return {fna:'Não necessária pelo tamanho atual', follow:'Indicado, conforme faixa de tamanho'};
+    return {fna:'Não necessária pelo tamanho atual', follow:'Sem seguimento pelo tamanho atual'};
+  }
+  if(pts <= 1){ tr='TR1'; sub='Benigno'; risk='<1%'; fna='Não necessária'; follow='Sem seguimento'; color='var(--tr1)'; }
+  else if(pts === 2){ tr='TR2'; sub='Não suspeito'; risk='<1,5%'; fna='Não necessária'; follow='Sem seguimento, salvo indicação clínica'; color='var(--tr2)'; }
+  else if(pts === 3){ tr='TR3'; sub='Levemente suspeito'; risk='2–5%'; color='var(--tr3)';
+    const r = sizeRec(2.5, 1.5); fna = r.fna; follow = r.follow;
+  }
+  else if(pts >= 4 && pts <= 6){ tr='TR4'; sub='Moderadamente suspeito'; risk='5–20%'; color='var(--tr4)';
+    const r = sizeRec(1.5, 1.0); fna = r.fna; follow = r.follow;
+  }
+  else { tr='TR5'; sub='Altamente suspeito'; risk='>20%'; color='var(--tr5)';
+    const r = sizeRec(1.0, 0.5); fna = r.fna; follow = r.follow;
+  }
+  return {pts, tr, sub, risk, fna, follow, color};
+}
+function maxMeasure(n){
+  const vals = [n.m1,n.m2,n.m3].map(v => parseFloat((v||'').replace(',','.'))).filter(v=>!isNaN(v));
+  if(!vals.length) return null;
+  return Math.max(...vals);
+}
+function sizeThreshold(n, min){
+  const m = maxMeasure(n);
+  return m !== null && m >= min;
+}
+// ---------- DESCRIPTION / REPORT ----------
+function describeNodule(n){
+  const comp = findOpt(COMPOSITION, n.composition);
+  const echo = findOpt(ECHOGENICITY, n.echogenicity);
+  const shape = findOpt(SHAPE, n.shape);
+  const margin = findOpt(MARGIN, n.margin);
+  const foci = findOpt(FOCI, n.foci);
+  const loc = LOCATIONS.find(l => l.id === n.location);
+  let parts = ['Nódulo'];
+  parts.push(comp ? comp.text : '[composição]');
+  if(echo) parts[parts.length-1] += ',';
+  parts.push(echo ? echo.text : '[ecogenicidade]');
+  if(shape){ parts[parts.length-1] += ','; parts.push(shape.text); }
+  if(foci){ parts[parts.length-1] += ','; parts.push(foci.text); }
+  if(margin){ parts[parts.length-1] += ','; parts.push('com ' + margin.text.replace('com ', '')); }
+  let desc = parts.join(' ');
+  desc = desc.replace('com margens', 'com margens');
+  if(loc && loc.id) desc += `, localizado no ${loc.text}`;
+  const m1 = n.m1 || '?', m2 = n.m2 || '?', m3 = n.m3 || '?';
+  if(n.m1 || n.m2 || n.m3) desc += `, medindo ${m1} x ${m2} x ${m3} cm`;
+  const s = scoreFor(n);
+  desc += ` (ACR TI-RADS ${s.tr})`;
+  desc += '.';
+  return desc;
+}
+function buildReport(){
+  let findings = 'ACHADOS:\n\n';
+  if(glandEnabled){
+    findings += `${describeGland()}\n\n${describeGlandVolumeBlock()}\n\n`;
+  }
+  nodules.forEach((n,i) => {
+    findings += `Nódulo ${i+1}: ${describeNodule(n)}\n\n`;
+  });
+  const impression = 'IMPRESSÃO:\n\nNódulos tireoidianos conforme pormenorizado no laudo.';
+  return {full: findings + impression, impression};
+}
+// ---------- RENDER SIDEBAR ----------
+function renderAll(){
+  renderTabs();
+  const n = nodules[activeIdx];
+  const s = scoreFor(n);
+  document.getElementById('ptsTotal').textContent = s.pts;
+  const pill = document.getElementById('trPill');
+  pill.textContent = s.tr;
+  pill.style.background = s.color;
+  pill.style.color = '#fff';
+  document.getElementById('trSub').textContent = s.sub;
+  document.getElementById('riskVal').textContent = s.risk;
+  document.getElementById('fnaVal').textContent = s.fna || 'Não necessária';
+  document.getElementById('followVal').textContent = s.follow || 'Sem seguimento';
+  const report = buildReport();
+  document.getElementById('reportOut').value = report.full;
+  window.__impression = report.impression;
+}
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const txt = document.getElementById('reportOut').value;
+  navigator.clipboard.writeText(txt).then(flashCopied);
+});
+document.getElementById('copyImpressionBtn').addEventListener('click', () => {
+  navigator.clipboard.writeText(window.__impression || '').then(flashCopied);
+});
+function flashCopied(){
+  const el = document.getElementById('copiedMsg');
+  el.style.display = 'inline';
+  setTimeout(()=> el.style.display = 'none', 1600);
+}
+// ---------- INIT ----------
+renderForm();
+renderAll();
+</script>
+</body>
+</html>
